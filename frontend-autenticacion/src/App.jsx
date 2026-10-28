@@ -1,88 +1,70 @@
-import { useState } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { useEffect } from 'react';
+import { AuthProvider, useAuth } from './context/AuthContext';
 
-function App() {
+import Navbar from './components/Navbar';
+import ProtectedRoute from './components/ProtectedRoute.jsx';
 
-  const [usuario, setUsuario] = useState('');
-  const [password, setPassword] = useState('');
-  const [mensaje, setMensaje] = useState('');
-  const [tipoMensaje, setTipoMensaje] = useState('');
+import Login from './pages/Login';
+import Registro from './pages/Registro';
+import Dashboard from './pages/Dashboard';
+import Aprendices from './pages/Aprendices';
+import Notas from './pages/Notas';
 
-  const iniciarSesion = async (e) => {
-    e.preventDefault();
-    setMensaje('');
+function Aplicacion() {
+  const { usuario, cargando, recuperarSesion } = useAuth();
 
-    try {
-      const respuesta = await fetch(
-        'http://localhost:3000/api/login',
-        {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            usuario,
-            password
-          })
-        }
-      );
+  useEffect(() => {
+    recuperarSesion();
+  }, []);
 
-      const datos = await respuesta.json();
-
-      setMensaje(datos.mensaje);
-
-      if (respuesta.ok) {
-        setTipoMensaje('success');
-      } else {
-        setTipoMensaje('danger');
-      }
-
-    } catch (error) {
-
-      console.error(error);
-
-      setMensaje('No fue posible conectar con la API');
-      setTipoMensaje('danger');
-    }
-  };
+  if (cargando) {
+    return (
+      <div className="container py-5 text-center">
+        Cargando aplicación...
+      </div>
+    );
+  }
 
   return (
-    <div className="container mt-5">
-      <div className="row justify-content-center">
-        <div className="col-md-5">
-          <div className="card shadow">
-            <div className="card-body">
-              <h2 className="text-center mb-4">Iniciar sesión</h2>
+    <>
+      <Navbar />
+      <Routes>
+        <Route path="/" element={<Navigate to={usuario ? '/dashboard' : '/login'} replace />} />
 
-              <form onSubmit={iniciarSesion}>
-                <div className="mb-3">
-                  <label className="form-label">
-                    Usuario
-                  </label>
-                  <input type="text" className="form-control" value={usuario} onChange={(e) => setUsuario(e.target.value)} placeholder="Ingrese su usuario" />
-                </div>
+        <Route path="/login" element={<Login />} />
 
-                <div className="mb-3">
-                  <label className="form-label">
-                    Contraseña
-                  </label>
-                  <input type="password" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Ingrese su contraseña" />
-                </div>
+        <Route path="/registro" element={<Registro />} />
 
-                <button type="submit" className="btn btn-primary w-100" >
-                  Iniciar sesión
-                </button>
-              </form>
+        <Route element={<ProtectedRoute />}>
+          <Route path="/dashboard" element={<Dashboard />} />
+        </Route>
 
-              {mensaje && (
-                <div className={`alert alert-${tipoMensaje} mt-4`} >
-                  {mensaje}
-                </div>
-              )}
-            </div>
+        <Route element={<ProtectedRoute soloAdmin />}>
+          <Route path="/admin/aprendices" element={<Aprendices />} />
+
+          <Route path="/admin/notas" element={<Notas />} />
+        </Route>
+
+        <Route path="*" element={
+          <div className="container py-5">
+            <h2>Página no encontrada</h2>
+            <p>La ruta solicitada no existe.</p>
           </div>
-        </div>
-      </div>
-    </div>
+        }
+        />
+      </Routes>
+    </>
+  );
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <Aplicacion />
+      </AuthProvider>
+    </BrowserRouter>
   );
 }
 
