@@ -1,137 +1,230 @@
-# ADSO - Ejercicio de autenticación
+# ADSO - Pruebas de software
 
-Aplicación didáctica para practicar la construcción e integración de un frontend en React con una API REST desarrollada con Node.js, Express y MySQL.
+Rama: `testing`
 
-El proyecto se trabaja de forma incremental en el contexto formativo de desarrollo de software. Su propósito es comprender cómo se relacionan los formularios, las solicitudes HTTP, la autenticación mediante JWT, el control de acceso por roles y la persistencia de datos.
+Esta rama contiene los archivos y configuraciones utilizados para realizar pruebas de software sobre el proyecto **ADSO - Ejercicio de autenticación**, una aplicación didáctica desarrollada con React, Node.js, Express y MySQL.
 
-## Arquitectura
+El propósito de esta rama es verificar el comportamiento de los componentes de autenticación, la integración entre el frontend y el backend, el funcionamiento de los principales escenarios de usuario y el rendimiento del endpoint de inicio de sesión.
 
-El repositorio contiene dos aplicaciones independientes:
+Las pruebas se desarrollan utilizando herramientas de automatización para obtener resultados verificables y facilitar la identificación de posibles errores.
 
-```text
-ADSO-ej-autenticacion/
-├── api-autenticacion/       # Backend: Node.js, Express y MySQL
-├── frontend-autenticacion/  # Frontend: React, Vite y Bootstrap
-└── README.md                # Documentación general
-```
+## Objetivos de las pruebas
 
-### Frontend
+- Verificar el funcionamiento de operaciones específicas relacionadas con la autenticación.
+- Comprobar la integración entre Express, los controladores, MySQL, bcrypt y JWT.
+- Validar los principales flujos de navegación e interacción del usuario en el frontend.
+- Evaluar el comportamiento del endpoint de autenticación ante solicitudes concurrentes.
+- Registrar los resultados obtenidos durante la ejecución de los escenarios de prueba.
 
-La interfaz permite iniciar sesión, registrar usuarios y consultar información de acuerdo con el rol autenticado. La navegación se organiza mediante React Router y el estado de autenticación se comparte mediante Context API.
+## Tecnologías y herramientas
 
-### Backend
+| Herramienta | Propósito |
+|---|---|
+| Jest | Ejecución de pruebas unitarias y organización de casos de prueba. |
+| Supertest | Simulación de solicitudes HTTP para pruebas de integración. |
+| Playwright | Automatización de pruebas funcionales en el navegador. |
+| k6 | Ejecución de pruebas de rendimiento y carga. |
+| MySQL | Base de datos utilizada durante las pruebas de integración. |
+| Node.js y Express | Entorno de ejecución y API sometida a pruebas. |
+| React y Vite | Aplicación frontend sometida a pruebas funcionales. |
 
-La API recibe y valida las solicitudes, consulta MySQL, verifica las contraseñas con bcrypt y utiliza JWT para proteger endpoints. Los middleware permiten validar el token y restringir operaciones según el rol.
+## Tipos de pruebas implementadas
 
-## Funcionalidades
+### 1. Pruebas unitarias
 
-- Registro de usuarios.
-- Inicio de sesión.
-- Hash y verificación de contraseñas con bcrypt en el backend.
-- Emisión y validación de tokens JWT.
-- Consulta del perfil del usuario autenticado.
-- Consulta del listado de usuarios para administradores.
-- Navegación protegida en el frontend.
-- Estructura preparada para ampliar el sistema con gestión de notas.
+**Herramienta:** Jest.
 
-> **Estado de la gestión de notas:** la página de notas del frontend puede estar creada como vista provisional. El registro y la consulta de calificaciones solo estarán disponibles cuando se implemente y conecte el módulo correspondiente en el backend.
+Estas pruebas verifican el comportamiento de operaciones específicas relacionadas con el manejo de contraseñas mediante la biblioteca bcrypt.
 
-## Requisitos previos
+Se evalúan los siguientes escenarios:
 
-- Node.js y npm instalados.
-- MySQL instalado y en ejecución.
-- Una base de datos creada para el proyecto.
-- Git para el control de versiones.
-- Postman para probar los endpoints.
+- Generación de un hash a partir de una contraseña.
+- Comprobación de una contraseña correcta frente a un hash.
+- Rechazo de una contraseña incorrecta.
 
-## Instalación y ejecución
+**Ubicación:** `api-autenticacion/test/`
 
-### 1. Clonar el repositorio
+Archivo principal: `auth.test.js`.
 
-```bash
-git clone https://github.com/LuisLaiton/ADSO-ej-autenticacion
-cd ADSO-ej-autenticacion
-```
-
-### 2. Configurar la base de datos
-
-Revise el archivo `api-autenticacion/db.sql` contiene el script de creación de la base de datos y sus tablas. Ejecute el script en MySQL y confirme que la tabla de usuarios tenga los campos que espera el backend.
-
-### 3. Configurar el backend
-
-Entre a la carpeta:
+**Ejecución:**
 
 ```bash
 cd api-autenticacion
-npm install
+npm test
 ```
 
-Cree un archivo `.env` basándose en `.env.example`. Configure las variables que utiliza realmente el backend.
+### 2. Pruebas de integración
 
-Inicie el servidor con el comando disponible en `package.json`. Si no existe un script de inicio, puede utilizar el comando correspondiente al punto de entrada del proyecto, por ejemplo:
+**Herramientas:** Jest y Supertest.
+
+Estas pruebas verifican la interacción entre los diferentes componentes del backend, incluyendo las rutas de Express, los controladores, los middlewares, la conexión con MySQL y los mecanismos de autenticación.
+
+Se evalúan los siguientes escenarios:
+
+- Disponibilidad de la ruta principal de la API.
+- Inicio de sesión con credenciales correctas.
+- Rechazo de credenciales incorrectas.
+- Bloqueo del acceso al perfil cuando no se proporciona un token.
+- Consulta del perfil utilizando un token JWT válido.
+
+**Ubicación:** `api-autenticacion/test/`
+
+Archivo principal: `auth.integration.test.js`.
+
+**Ejecución:**
 
 ```bash
-node src/app.js
+cd api-autenticacion
+npm test
 ```
 
-### 4. Configurar el frontend
+**Configuración:** las pruebas utilizan un archivo `.env.test` para establecer las variables de entorno y conectarse a una base de datos independiente de la utilizada en el entorno habitual de desarrollo.
 
-Abra otra terminal y entre a:
+### 3. Pruebas funcionales
+
+**Herramienta:** Playwright.
+
+Estas pruebas automatizan interacciones en el navegador para comprobar el comportamiento de la aplicación desde la perspectiva del usuario.
+
+Se evalúan los siguientes escenarios:
+
+- Acceso a la página de inicio de sesión.
+- Ingreso de credenciales en el formulario.
+- Envío del formulario de autenticación.
+- Validación del inicio de sesión exitoso.
+- Rechazo de credenciales incorrectas.
+- Restricción de navegación hacia páginas protegidas cuando no existe autenticación.
+
+**Ubicación:** `frontend-autenticacion/tests/`
+
+Archivos de prueba:
+
+- `login.spec.js`
+- `autenticacion.spec.js`
+- `rutas-protegidas.spec.js`
+
+**Configuración:** `frontend-autenticacion/playwright.config.js`.
+
+**Ejecución:**
+
+Primero, iniciar el frontend:
 
 ```bash
 cd frontend-autenticacion
-npm install
-```
-
-Cree un archivo `.env` en la carpeta `frontend-autenticacion`:
-
-```env
-VITE_API_URL=
-```
-
-La variable `VITE_API_URL` indica la dirección base de la API. No almacene secretos del backend en variables `VITE_*`, ya que pueden quedar expuestos en el código del navegador.
-
-Inicie React con:
-
-```bash
 npm run dev
 ```
 
-Vite mostrará en la terminal la dirección local para abrir la aplicación.
+En otra terminal, ejecutar las pruebas:
 
-## Flujo de autenticación
+```bash
+cd frontend-autenticacion
+npx playwright test
+```
 
-1. El usuario envía sus credenciales desde el frontend.
-2. El backend busca la cuenta y verifica la contraseña con bcrypt.
-3. Si las credenciales son correctas, el backend genera un JWT.
-4. El frontend conserva el token durante la sesión y lo envía en solicitudes protegidas mediante el encabezado `Authorization: Bearer <token>`.
-5. El middleware del backend verifica el token antes de permitir el acceso al endpoint.
-6. Las operaciones administrativas también verifican el rol del usuario.
+Para visualizar la ejecución en el navegador:
 
-## Endpoints principales
+```bash
+npx playwright test --headed
+```
 
-Las rutas exactas dependen de cómo estén montados los routers en `src/app.js`. Con la configuración trabajada en clase, se espera una estructura similar a esta:
+### 4. Pruebas de rendimiento
 
-| Método | Endpoint | Propósito | Acceso |
-|---|---|---|---|
-| POST | `/api/registro` | Registrar una cuenta | Público, sujeto a validaciones |
-| POST | `/api/login` | Iniciar sesión y obtener JWT | Público |
-| GET | `/api/perfil` | Consultar el perfil autenticado | Token válido |
-| GET | `/api/usuarios` | Consultar usuarios | Administrador |
+**Herramienta:** k6.
 
-Las rutas de notas deben documentarse aquí cuando sus endpoints estén implementados y conectados.
+Estas pruebas evalúan el comportamiento del endpoint de autenticación del backend ante múltiples solicitudes HTTP realizadas por usuarios virtuales.
 
-## Pruebas con Postman
+El escenario implementado consiste en enviar solicitudes `POST` al endpoint `/api/login`, utilizando las credenciales de un usuario de prueba.
 
-Se recomienda probar, como mínimo:
+Se verifica:
 
-- Registro correcto.
-- Registro con datos inválidos o usuario existente.
-- Inicio de sesión correcto.
-- Inicio de sesión con contraseña incorrecta.
-- Consulta de perfil sin token.
-- Consulta de perfil con token válido.
-- Acceso al listado de usuarios con rol administrador.
-- Intento de acceso al listado con rol aprendiz.
+- Código de respuesta HTTP.
+- Tiempo de respuesta de las solicitudes.
+- Presencia del token JWT en la respuesta.
+- Comportamiento del endpoint durante la ejecución concurrente.
 
-Para cada prueba, registre el método HTTP, la URL, el cuerpo de la solicitud cuando corresponda, el código de respuesta y el JSON devuelto.
+**Ubicación:** `pruebas_rendimiento/login-load.js`.
+
+**Configuración del escenario:**
+
+| Parámetro | Valor |
+|---|---|
+| Usuarios virtuales (VUs) | 5 |
+| Duración | 20 segundos |
+| Pausa entre iteraciones | 1 segundo |
+| Endpoint evaluado | `POST /api/login` |
+| Tiempo de respuesta esperado | Inferior a 1000 ms |
+
+El umbral de tiempo corresponde a un criterio definido para este ejercicio y no constituye un estándar universal de rendimiento.
+
+**Ejecución:**
+
+Primero, iniciar el backend:
+
+```bash
+cd api-autenticacion
+npm run dev
+```
+
+Después, desde la raíz del repositorio:
+
+```bash
+k6 run pruebas_rendimiento/login-load.js
+```
+
+Las credenciales utilizadas deben corresponder a un usuario de prueba existente en la base de datos.
+
+## Estructura de la rama
+
+La organización de los archivos relacionados con las pruebas es la siguiente:
+
+```text
+ADSO-ej-autenticacion/
+│
+├── api-autenticacion/
+│   ├── src/
+│   └── test/
+│       ├── auth.test.js
+│       ├── auth.integration.test.js
+│       └── ejemplo.test.js
+│
+├── frontend-autenticacion/
+│   ├── src/
+│   ├── tests/
+│   │   ├── login.spec.js
+│   │   ├── autenticacion.spec.js
+│   │   └── rutas-protegidas.spec.js
+│   │
+│   └── playwright.config.js
+│
+├── pruebas_rendimiento/
+│   └── login-load.js
+│
+└── README.md
+```
+
+## Consideraciones para la ejecución
+
+- Instalar las dependencias del backend y del frontend antes de ejecutar las pruebas.
+- Mantener MySQL en funcionamiento para las pruebas de integración.
+- Utilizar una base de datos exclusiva para las pruebas, evitando modificar información real.
+- Verificar que el backend y el frontend estén disponibles cuando se ejecuten las pruebas funcionales.
+- Utilizar credenciales de prueba para los escenarios de autenticación y rendimiento.
+- Ejecutar las pruebas de rendimiento únicamente sobre entornos propios o autorizados.
+- No almacenar contraseñas reales, tokens JWT ni credenciales sensibles en los archivos del repositorio.
+
+## Resultados
+
+Las pruebas realizadas permiten evaluar cuatro aspectos del proyecto:
+
+1. **Funcionamiento interno:** validación de operaciones específicas mediante pruebas unitarias.
+2. **Integración:** verificación de la comunicación entre los componentes del backend y la base de datos.
+3. **Comportamiento funcional:** comprobación de los flujos de autenticación y navegación desde el frontend.
+4. **Rendimiento:** evaluación del tiempo de respuesta y comportamiento del endpoint de inicio de sesión ante solicitudes concurrentes.
+
+Los resultados y evidencias de cada ejecución deben registrarse en los formatos de seguimiento y en el reporte consolidado de pruebas correspondiente.
+
+## Propósito de la rama
+
+La rama `testing` permite mantener separados los archivos y configuraciones utilizados para verificar el funcionamiento del proyecto, sin intervenir directamente en la rama de desarrollo.
+
+Su contenido sirve como soporte para documentar los escenarios de prueba, reproducir las ejecuciones y analizar los resultados obtenidos durante el proceso de verificación del software.
