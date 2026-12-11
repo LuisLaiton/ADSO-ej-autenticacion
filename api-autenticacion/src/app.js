@@ -13,13 +13,9 @@ app.use(cors());
 app.get('/', (req, res) => {
     res.json({
         mensaje: 'API funcionando correctamente'
-    })
-})
+    });
+});
 
 app.use('/api', authRoutes);
 
-const PORT = process.env.PORT || 3000;
-
-app.listen(PORT, () => {
-    console.log(`Servidor ejecutandose en http://localhost:${PORT}`);
-});
+module.exports = app;

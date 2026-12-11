@@ -46,19 +46,19 @@ function Login() {
 
               <form onSubmit={manejarLogin}>
                 <div className="mb-3">
-                  <label className="form-label">
+                  <label htmlFor="usuario" className="form-label">
                     Usuario
                   </label>
 
-                  <input type="text" className="form-control" value={usuario} onChange={(e) => setUsuario(e.target.value)} required />
+                  <input id="usuario" name="usuario" type="text" className="form-control" value={usuario} onChange={(e) => setUsuario(e.target.value)} required />
                 </div>
 
                 <div className="mb-3">
-                  <label className="form-label">
+                  <label htmlFor="password" className="form-label">
                     Contraseña
                   </label>
 
-                  <input type="password" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} required />
+                  <input id="password" name="password" type="password" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} required />
                 </div>
 
                 <button type="submit" className="btn btn-primary w-100" disabled={cargando} >
